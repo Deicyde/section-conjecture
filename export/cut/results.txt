@@ -1,0 +1,25 @@
+Input A has the published MIT solution digest.
+MIT kernel log at https://math.mit.edu/~drew/gln/record/check-gln/Results-lean-paranoid/log
+Input B checked locally by Lean 4.36.0 with leanchecker --from-export /dev/stdin
+Lean default kernel accepts the solution
+Selected SHA-256 fe31390f079180f6690a353a98b821dda706e71235f4ac15a4d4b51135a485e1
+First fresh name 20514151 new declarations 2269 prefixes 2965
+Greatest new indices 20531456 23859 1692882643
+Supplement bytes 70181064 SHA-256 b920c2a8a23f136afcc395d85461f04ee699f4972b29c3c235aec7a613ec09dd
+Extension including application SHA-256 670e8447450e978435e14ff6453cf20fd69145d538f38216c453ab133068cf1e
+MIT SHA-256 c3072ccce91fe4e6e9cd4019a5508ec39d721cca6058f24f0f20f2fb586dc5c7
+Base declarations 2375809 including constructors and recursors
+Subsequence matched 90882912 base rows in order
+Confirmed localToGlobal : LocalToGlobal, universe arguments []
+Selected SHA-256 fe31390f079180f6690a353a98b821dda706e71235f4ac15a4d4b51135a485e1
+Extension and application SHA-256 670e8447450e978435e14ff6453cf20fd69145d538f38216c453ab133068cf1e
+Composed export SHA-256 b2e04a35818dd13868211e0b40a9317b75e5130d6ccb1fcaff1ee7ec43de019b
+Verified inclusion, fresh indices, name separation and law type
+Matched the compiled AnabLab theorem after removing its OpenAIInputs binder
+Directly compared 49 project declarations including constructors
+The linked theorem has the same conclusion as the implication
+Matched section_conjecture with its original binder restored for comparison
+Matched 46 transitive project interfaces against the frozen lock
+Both specializations recover the linked global type and proof (fixed-place argument inlined)
+The almost-everywhere step uses the same good-reduction proof as the local application
+No single stock kernel verdict for the composed export is claimed.

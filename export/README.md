@@ -2,7 +2,7 @@
 
 [The comparison](../DIRECT.md) needs one global theorem from `constantterm/gln`. The [MIT solution export](https://math.mit.edu/~drew/gln/) contains the declarations used to build it in [OpenCurves/Main.lean](https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/AnabelianGeometry/SectionConjecture/OpenCurves/Main.lean#L6-L12). The export route can use the original proof terms without building gln from source. It is separate from the AnabLab build.
 
-**The combined theorem requires kernel verification.** The checks of the fragment establish the two implications with their external hypotheses. Only a successful replay of the linked solution and an independent check of its conclusions can certify the specialization.
+[The two-part proof](cut/README.md) ends with a single application of the locally checked implication to the local-to-global theorem in MIT's checked base. [The composition audit](cut/results.txt) verifies the shared records, name separation and matching domain. A single stock check of the concatenated export remains outstanding.
 
 [Selected proof terms](slice/README.md) gives a smaller test using the original proof bodies for ten of the eleven gln inputs. Its global conclusions are implications. [The complete dependency trace](slice/closure.txt) for the closed global theorem includes all eleven and reaches only the three standard axioms. This records the dependency graph independently of checking the terms.
 

@@ -4,7 +4,7 @@ The target is `SectionConjecture.SectionConjectureFor K F` for an AnabLab curve 
 
 ## Status
 
-**Lean checked the direct implication. The combined solution is unverified.** The interface check and the solution check answer different questions. An axiom report for an implication does not certify its premise.
+[The export comparison](export/cut/README.md) now gives a proof in two checked parts. The local run checked the global implication with the actual proof dependencies up to local-to-global. The remaining argument is the original theorem in the independently checked MIT export. The composition audit passed. A single stock check of the two parts together is pending. The source build described below is a separate route.
 
 * The interface test reads the exact [function-field definitions](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/AnabelianGeometry/SectionConjecture/Statement/FunctionFields.lean) and [local definitions](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/AnabelianGeometry/PadicSection/Statement.lean). The generator checks both source hashes. The global implication takes `FieldForm` as its only external theorem. The local implication takes `GoodReductionForm` and retains the restrictions to good reduction and primes at least five.
 * The ten axiom queries in [the interface check log](DirectAxioms.txt) were run with the AnabLab imports and pinned statement fragments. Each reported only `propext`, `Classical.choice` and `Quot.sound`. The [standalone Lean replay](NativeAxioms.txt) repeated all six direct comparison checks.
