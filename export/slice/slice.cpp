@@ -24,7 +24,7 @@ struct Bits {
 struct Tracer {
   // The pinned solution and suffix fit in the indicated address spaces.
   Bits expr{1800000000},level{100000},names{24000000},wanted{24000000},found{24000000};
-  Bits groups{3000000};
+  Bits groups{3000000}, resolved{1800000000};
   simdjson::dom::parser parser;
   U axioms=0,pass=0,pending=0;
   vector<U> offsets;
@@ -126,12 +126,24 @@ struct Tracer {
     for(U j=b.rows;j-->0;) {
       p=start+offsets[j];U tag=(unsigned char)*p++;
       i-=tag!=0;
-      if(tag!=0&&!expr.has(i))continue;
+      // The archive uses the ordinal i only for compact rows. After
+      // an index gap encodeLine stores expressions verbatim (tag 12).
+      // An explicit id can then be larger than the last ordinal.
+      if(tag && keep.has(base+j))continue;
+      U index=i;
       if(tag==0||tag==12) {
-        if(tag!=0&&keep.has(base+j))continue;
-        U n=get(p,end);s.assign(p,n);
-        if(!parse(s,i,tag!=0))continue;
-      } else if(keep.has(base+j))continue;
+        U n=get(p,end);
+        if(tag==12) {
+          constexpr string_view key=R"("ie":)";
+          auto at=string_view(p,n).find(key);
+          require(at!=string_view::npos,"missing expression id");
+          const char *q=p+at+key.size();
+          require(parseN(q,p+n,index),"bad expression id");
+          if(!expr.has(index))continue;
+        }
+        s.assign(p,n);
+        if(!parse(s,index,tag!=0))continue;
+      } else if(!expr.has(i))continue;
       else if(tag>=4&&tag<12){
         expr.mark(i-get(p,end));names.mark(get(p,end));expr.mark(i-get(p,end));
       } else if(tag<4){
@@ -139,6 +151,10 @@ struct Tracer {
         expr.mark(i-(tag==3?1:get(p,end)));
       } else {
         expr.mark(i-(tag-16)/26);expr.mark(i-(tag-16)%26);
+      }
+      if(tag){
+        require(!resolved.has(index),"duplicate selected expression id");
+        resolved.mark(index);
       }
       keep.mark(base+j);
     }
@@ -176,7 +192,10 @@ struct Tracer {
         pending+=__builtin_popcountll(wanted.flags[i]&~found.flags[i]);
       cerr<<"Pass "<<pass<<": "<<groups.count<<" of "<<group<<" groups, "<<expr.count
           <<" expressions, "<<pending<<" missing, "<<keep.count<<" rows\n";
-      if(!pending)break;
+      if(!pending){
+        require(resolved.count==expr.count,"missing expression records");
+        break;
+      }
       require(found.count>before,"unresolved declarations");
     }
     cerr<<"Axioms: "<<axioms<<"\n";

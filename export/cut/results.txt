@@ -2,6 +2,9 @@ Input A has the published MIT solution digest.
 MIT kernel log at https://math.mit.edu/~drew/gln/record/check-gln/Results-lean-paranoid/log
 Input B checked locally by Lean 4.36.0 with leanchecker --from-export /dev/stdin
 Lean default kernel accepts the solution
+Input B also checked locally by Lean 4.36.0 with leanchecker-paranoid --from-export /dev/stdin
+Lean default kernel accepts the solution
+Both local kernel checks exited zero. See ../slice/kernels.txt
 Selected SHA-256 fe31390f079180f6690a353a98b821dda706e71235f4ac15a4d4b51135a485e1
 First fresh name 20514151 new declarations 2269 prefixes 2965
 Greatest new indices 20531456 23859 1692882643

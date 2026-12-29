@@ -57,8 +57,27 @@ def test(apps, pack, slicer, checker):
             check(checker, subset, True)
 
         project(2202)
-        lines = subset.read_bytes().splitlines()
+        # Re-select the already sparse export. Its expression ids
+        # survive verbatim, including the final reference after a gap.
+        original = subset.read_bytes()
+        lines = original.splitlines()
+        sparse = out / 'sparse'
+        subprocess.run([pack, 'pack', sparse], input=original, check=True)
+        again = subprocess.check_output([slicer, names, sparse])
+        if again != original:
+            raise ValueError('re-selecting a sparse proof changed its rows')
         th = json.loads(lines.pop())['thm']
+        ids = {r['ie'] for line in lines if 'ie' in (r := json.loads(line))}
+        if max(ids) < len(ids):
+            raise ValueError('expected a gap in the arithmetic example')
+        # A selected declaration must resolve all of its expression ids.
+        broken = out / 'missing'
+        short = b''.join(line for line in original.splitlines(keepends=True)
+                         if json.loads(line).get('ie') != th['value'])
+        subprocess.run([pack, 'pack', broken], input=short, check=True)
+        fail = subprocess.run([slicer, '--stats', names, broken], capture_output=True)
+        if fail.returncode != 1 or b'missing expression records' not in fail.stderr:
+            raise ValueError(f'unexpected missing proof diagnostic: {fail.stderr}')
         if th['name'] != 2202:
             raise ValueError('failed to extract the arithmetic example')
         th['value'] = th['type']

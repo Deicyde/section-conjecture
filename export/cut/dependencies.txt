@@ -1,0 +1,21 @@
+Original constantterm/gln theorem
+Root SectionsAndComplements.sectionConjecture 18506676 in the MIT export alone
+Retained axiom at 4397
+Retained axiom at 3037
+Retained axiom at 2648
+Pass 1: 2061099 of 2314919 groups, 1498427326 expressions, 1948 missing, 1518634833 rows
+Pass 2: 2061608 of 2314919 groups, 1498608351 expressions, 0 missing, 1518818498 rows
+Axioms: 3
+
+AnabLab conclusion from the field-form proof in the Langlands project
+Root GlnComparison.sectionConjectureFor 20531457 in the MIT export plus direct.ndjson.zst
+Retained axiom at 4397
+Retained axiom at 3037
+Retained axiom at 2648
+Pass 1: 2063058 of 2317177 groups, 1499370937 expressions, 1946 missing, 1519595644 rows
+Pass 2: 2063566 of 2317177 groups, 1499551476 expressions, 0 missing, 1519778816 rows
+Axioms: 3
+
+2648 propext
+3037 Quot.sound
+4397 Classical.choice

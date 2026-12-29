@@ -2,6 +2,8 @@
 
 This directory extracts proof terms from the [MIT solution](https://math.mit.edu/~drew/gln/) and [the linked comparison](../README.md). The selected file is a Lean NDJSON export. It contains the proofs required by its targets, including those imported from gln. A stock kernel can read it without the original build, the extractor or an AnabLab installation.
 
+The [local verification log](kernels.txt) records successful runs of both stock Lean 4.36.0 kernel executables over the same 90,146,946-expression selection. Both programs print the same acceptance message. The default run took 993 seconds and the paranoid run took 1,959 seconds.
+
 ## Statements
 
 The goals below are in the `GlnComparison` namespace. The global target uses exactly the AnabLab curve, genus and point-to-section predicate for a number field, without the `OpenAIInputs` argument. See [CheckExact.lean](../CheckExact.lean) for the comparison with compiled declarations.
@@ -41,7 +43,7 @@ for checker in leanchecker leanchecker-paranoid; do
 done
 ```
 
-For a smaller positive and negative test, use [test_slice.py](test_slice.py) with the earlier conditional comparison export. It checks lossless decoding, replays an extracted proof of commutativity of addition, requires a deliberately incorrect proof to fail, and verifies the conditional local application.
+For a smaller positive and negative test, use [test_slice.py](test_slice.py) with the earlier conditional comparison export. It checks lossless decoding, replays an extracted proof of commutativity of addition, requires a deliberately incorrect proof to fail, and verifies the conditional local application. It also re-extracts the sparse arithmetic proof byte for byte and checks that a missing proof expression causes the dependency trace to fail.
 
 ```bash
 python3 "$D/export/slice/test_slice.py" "$work/applications.ndjson" \
