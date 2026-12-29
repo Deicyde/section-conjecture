@@ -37,6 +37,30 @@ bash "$D/export/frozen/exact.sh" "$work/fragment/exporter" \
 
 The first command runs both stock Lean 4.36.0 checkers on the selection. It also constructs a small file for syntactic comparison. That file contains name records and the two extensions only. The second command uses Lean 4.34.1 and the pinned exporter to parse it.
 
+## Joint check of the passage from gln to the frozen statement
+
+The stock Lean 4.36.0 kernel [accepted the implication](results.txt) in 1,329 seconds. Its input has 94,278,214 expressions and SHA-256 `85ccf1120f38f2e0f433caf0c92615a2f372a279d107d5ff84ecb54f7769c578`.
+
+The [joint proof](fromLaw.ndjson) binds just the gln local-to-global law. In Lean notation its body is
+
+```lean
+fun law =>
+  let proved := GlnComparison.ofLocalToGlobal law
+  GlnShared.restore proved
+```
+
+Its target after the first binder is the complete frozen type, including the unused `OpenAIInputs` binder. The law itself is [a proved theorem in the MIT export](../cut/README.md). The joint run checks the implication, including its two applications. It leaves the law's proof to MIT's kernel run.
+
+[The union check](joint.py) compares the two original selections against the joint input, retaining their orders and requiring all three SHA-256 digests. It accounts for every record. Beyond those selections it allows exactly the two constant references already present in the closed applications and the seven records of the joint proof. [The Lean comparison](CheckRestored.lean) checks the domain, intermediate and final types, verifies the binding structure and substitutes the two theorem names into the proof. This recovers both original closed application bodies exactly. This extra theorem is used for testing only. The closed export above is unchanged.
+
+To run this [check](joint.sh) after the separate checks, use a new output directory. An optional sixth argument selects `leanchecker-paranoid` in place of `leanchecker`.
+
+```bash
+bash "$D/export/frozen/joint.sh" "$work/selected/base" \
+  "$work/selected/selected.ndjson.zst" "$work/frozen" \
+  "$work/fragment/exporter" "$work/joint"
+```
+
 ## Check all the original proof bodies together
 
 On a large machine, concatenate the uncompressed MIT solution, the direct suffix, and the uncompressed restoration records in that order. The scripts verify the individual digests and stream the result. Neither the earlier three-target supplement nor the separately checked selections should be appended.

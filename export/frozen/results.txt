@@ -61,3 +61,33 @@ Source comparison using the gln statements and original AnabLab imports
 Shared original OpenAIInputs, curve, genus, point and section declarations
 Matched the comparison output and both sides of the consumer against Statement.olean
 Readiness only. Neither global conclusion has been added.
+
+Joint check of GlnShared.fromLaw, with LocalToGlobal bound
+Stock Lean 4.36.0 leanchecker --from-export /dev/stdin, exit 0
+Tue Dec 29 22:18:02 UTC 2026
+Lean default kernel accepts the solution
+     1328.89 real      1161.18 user       111.53 sys
+          3992797184  maximum resident set size
+                   0  average shared memory size
+Tue Dec 29 22:40:11 UTC 2026
+Joint check passed
+Retained axiom at 4397
+Retained axiom at 3037
+Retained axiom at 2648
+Pass 1: 206922 of 2317210 groups, 90144969 expressions, 82 missing, 92020332 rows
+Pass 2: 219967 of 2317210 groups, 94278214 expressions, 0 missing, 96259175 rows
+Axioms: 3
+Joint export SHA-256 85ccf1120f38f2e0f433caf0c92615a2f372a279d107d5ff84ecb54f7769c578
+All 96259175 records accounted for, including 6787606 shared rows.
+Two constant references and seven records for GlnShared.fromLaw.
+All three SHA-256 digests match.
+
+Lean 4.34.1 comparison against the compiled statement
+Build completed successfully (8 jobs).
+Matched the compiled AnabLab theorem after removing its OpenAIInputs binder
+Matched both applications, the unused binder and the compiled frozen theorem
+Substitution in the joint proof recovered both closed application bodies
+Directly compared 79 project declarations including constructors
+
+Negative control with the restoration function in the joint body changed to the implication
+uncaught exception: unexpected joint proof

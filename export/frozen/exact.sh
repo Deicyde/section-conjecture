@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # From the AnabLab checkout. EXPORTER is the scratch clone from fragment.sh.
 set -euo pipefail
-if [[ $# != 2 ]]; then
-    echo 'usage: bash exact.sh EXPORTER readback.ndjson' >&2
+if [[ $# != 2 && ( $# != 3 || "${3:-}" != --joint ) ]]; then
+    echo 'usage: bash exact.sh EXPORTER readback.ndjson [--joint]' >&2
     exit 2
 fi
 d=$(cd "$(dirname "$0")" && pwd -P)
@@ -28,4 +28,4 @@ EOF
     fi
     lake build checkRestored
 ) </dev/null
-LEAN_PATH="$lib" "$1/.lake/build/bin/checkRestored" "$2" scripts/interfaces.lock
+LEAN_PATH="$lib" "$1/.lake/build/bin/checkRestored" "$2" scripts/interfaces.lock "${@:3}"

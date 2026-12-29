@@ -41,7 +41,7 @@ private def readSource : IO Table := do
       ds := ds.insert ci.name ci
   return ds
 
-private def checkSource (suffix src : Table) (lock : String) : M Unit := do
+private def checkSource (suffix src : Table) (lock : String) (joint : Bool) : M Unit := do
   let some (.thmInfo old) := src[`SectionConjecture.section_conjecture]?
     | throw <| IO.userError "missing source statement"
   let some (.thmInfo linked) := suffix[`GlnComparison.sectionConjectureFor]?
@@ -72,6 +72,24 @@ private def checkSource (suffix src : Table) (lock : String) : M Unit := do
       result.value == mkApp (mkConst rest.name) (mkConst linked.name) do
     throw <| IO.userError "unexpected final applications"
   IO.println "Matched both applications, the unused binder and the compiled frozen theorem"
+  if joint then
+    let some (.thmInfo cut) := suffix[`GlnShared.fromLaw]?
+      | throw <| IO.userError "missing joint proof"
+    let some (.thmInfo imp) := suffix[`GlnComparison.ofLocalToGlobal]?
+      | throw <| IO.userError "missing implication"
+    let law := mkConst `MainClauses.AnabelianReciprocity.AnabelianReciprocityLaw.LocalToGlobal
+    unless cut.type == mkForall `law .default law expected && cut.levelParams.isEmpty &&
+        imp.type == mkForall `law .default law goal && imp.levelParams.isEmpty do
+      throw <| IO.userError "unexpected law or target"
+    let .lam _ domain (.letE _ mid rhs body false) _ := cut.value
+      | throw <| IO.userError "missing intermediate binding"
+    unless domain == law && mid == goal && rhs == mkApp f (mkBVar 0) &&
+        body == mkApp (mkConst rest.name) (mkBVar 0) && !cut.value.hasLooseBVars do
+      throw <| IO.userError "unexpected joint proof"
+    unless rhs.instantiate1 a == linked.value &&
+        body.instantiate1 (mkConst linked.name) == result.value do
+      throw <| IO.userError "joint proof does not specialize to the two original applications"
+    IO.println "Substitution in the joint proof recovered both closed application bodies"
   let mut todo := expected.getUsedConstants.toList
   let mut seen : NameSet := {}
   while !todo.isEmpty do
@@ -121,10 +139,13 @@ private def readExport (path : String) : IO Table := do
   return env.constMap
 
 def run (args : List String) : IO Unit := do
-  let [path, lock] := args | throw <| IO.userError "expected sparse.ndjson and interfaces.lock"
+  let (path, lock, joint) ← match args with
+    | [p, l] => pure (p, l, false)
+    | [p, l, "--joint"] => pure (p, l, true)
+    | _ => throw <| IO.userError "expected sparse.ndjson and interfaces.lock [--joint]"
   let ds ← readExport path
   let table ← readSource
-  M.run (← mkEmptyEnvironment) (checkSource ds table lock)
+  M.run (← mkEmptyEnvironment) (checkSource ds table lock joint)
 
 end ExactComparison
 
