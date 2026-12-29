@@ -48,3 +48,29 @@ To generate just the suffix, use `--mit --append-only` and a new filename. Conca
 | `goodReduction` | The local specialization retaining the good reduction and prime-at-least-five hypotheses |
 
 The original MIT check does not include these new declarations. A successful scan, a matching hash, a source-level comparison or a small test cannot stand in for the final check.
+
+## Separate checks of the imports and the linked terms
+
+The [original solution](https://math.mit.edu/~drew/gln/) is much larger than the comparison. The following tests separate three questions.
+
+1. Do the actual declarations used by the adapter agree with its imports? [manifest.py](manifest.py) derives a signature exporter from the pinned lean4export. It traverses types, definitions, inductive blocks and recursor rules. It omits theorem and opaque bodies. [compare.py](compare.py) adds the eleven expected types of the gln theorems used in the specialization. These expectations are comparison data only. Lean never loads them as proof declarations.
+2. Did the linker preserve the adapter and apply the intended theorems? [validate_tail.py](validate_tail.py) independently checks the pinned fragment and all reindexed records, the closed conclusions and the three application trees. It uses the name table and offsets measured by the scan. [prepare_tail.py](prepare_tail.py) runs that check and prepends the referenced name records to the original suffix for Lean's sparse reader.
+3. What did Lean verify? [CheckTarget.lean](CheckTarget.lean) checks the new conclusion against the [original interface fingerprints](https://github.com/AnabLab/section-conjecture/blob/458484985c9839bf041e96a861ca4a77d08579be/scripts/interfaces.lock). It restores the old first binder in syntax for this comparison only. [CheckTail.lean](CheckTail.lean) compares the transferred declarations with the independent source build and replays them over the statement imports. It checks the three actual applications by abstracting the external signatures as explicit variables. No theorem from gln's solution is postulated in this environment.
+
+[match.cpp](match.cpp) uses separate tables for Lean names, universe levels and expressions. It stores matches with the reference graph and discards expressions outside it. Each match requires equal structural keys, including all child references. The comparison uses de Bruijn indices and ignores binder spelling, binder visibility and the let-expression nondependency flag. It retains the scope and order of binders. The declaration comparison includes definition bodies, constructor types and recursor rules. Theorems and opaque constants are compared by signature. Their bodies require verification in the original solution.
+
+### Reproduce the smaller checks
+
+Use the directories from the fragment build above, Python 3.10 or later, a C++17 compiler, pkg-config and simdjson. The test build used simdjson 4.6.4. Start in the AnabLab checkout. Use the exact compressed file from the replay instructions, a new output directory and check all exit codes.
+
+```bash
+set -euo pipefail
+zstd -dc "$work/Results.ndjson.zst" |
+  bash "$D/export/audit.sh" "$work/modules" "$work/fragment" "$work/audit"
+```
+
+[link.py](link.py) forwards the same stream to both parsers and requires the MIT digest. The independent matcher and the linker must agree on the ids of all referenced external constants and projections. The separate audit requires the exact fragment digest in [checks.txt](checks.txt). If rebuilding changes it, investigate the source or toolchain differences before using any output. The suffix for a large-machine replay is `$work/audit/link/tail.ndjson.zst`. The temporary sparse input is unsuitable for that replay.
+
+### Interpretation
+
+For the global application the conditional kernel test abstracts nine intermediate propositions and eleven functions or proofs with those signatures. It inlines the fixed-place argument, verifies that substituting the original names recovers the exported proof term, and compares the conclusion to the imported comparison theorem with its first binder removed. The analogous local application abstracts one proof of the restricted good-reduction statement. These are separate checks of compatibility and of the new derivation. Full replay requires reading the solution and suffix together as described above. MIT's checks cover the original base only.

@@ -12,3 +12,36 @@ The kernel rejected the altered proof as expected.
 
 Fragment SHA-256 before linking
 cd384a8cdb609a466ed52eb5f803cf646b2894baeb57112eab4c7a6be697e680  delta.ndjson
+
+First link against the MIT solution export
+12186304173 257599ce1ff67123c6f83d8e811325f8a4a8e78fc0b979e37ea6f631adcb9594
+Base SHA-256 c3072ccce91fe4e6e9cd4019a5508ec39d721cca6058f24f0f20f2fb586dc5c7, node counts {'in': 20514150, 'il': 23558, 'ie': 1691763039}
+Selected implications GlnComparison.portable_global GlnComparison.portable_local
+Adapter SHA-256 cd384a8cdb609a466ed52eb5f803cf646b2894baeb57112eab4c7a6be697e680, added 2265 declarations, reused 0
+Appended GlnComparison.globalFixedPlace at name index 20531451
+Appended GlnComparison.sectionConjectureFor at name index 20531452
+Appended GlnComparison.goodReduction at name index 20531453
+
+SHA-256 of uncompressed suffix and measured name table
+d110bee30c9de4327da6cd331453e257556d8b526b301352f10a3dd37c36154e  tail.ndjson
+9d7fc54c3c7d5985d7227c665fb116ad2445455c9d6417bb9484d3a8e5e2312b  boundary.json
+
+Readback of the linked suffix
+Prepended 6410 referenced base names
+Matched 1119563 expressions, 301 levels, 2265 declarations, 0 reused, 4435 external constant/projection references
+Matched GlnComparison.globalFixedPlace, linked type 1692882153, proof 1692882624
+Matched GlnComparison.sectionConjectureFor, linked type 1692882322, proof 1692882627
+Matched GlnComparison.goodReduction, linked type 1692882428, proof 1692882629
+Suffix matches the indexed fragment and three specializations. No kernel replay.
+Wrote sparse input for CheckTail.lean
+The linked theorem has the same conclusion as the implication
+Matched section_conjecture with its original binder restored for comparison
+Matched 46 transitive project interfaces against the frozen lock
+Compared 2265 suffix declarations to source, replaying 2236
+Replayed 29 pre-existing Mathlib bodies with fresh names
+Kernel checked CheckedBoundary.GlnComparison.globalFixedPlace with 20 explicit interface binders
+Kernel checked CheckedBoundary.GlnComparison.sectionConjectureFor with 20 explicit interface binders
+Kernel checked CheckedBoundary.GlnComparison.goodReduction with 1 explicit interface binders
+Conditional readback complete. The external proof bodies were not replayed.
+
+The full linked export still needs a kernel check.

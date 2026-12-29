@@ -509,7 +509,7 @@ class Adapter:
         prove(OUTPUTS[2], restricted, apply(local_fn, local))
 
 
-def merge(base_stream, adapter, out, *, mit=False, merge_only=False, tail=False):
+def merge(base_stream, adapter, out, *, mit=False, merge_only=False, tail=False, boundary=None):
     names = Names()
     lean, digest, decls = inventory(adapter, names)
     max_name = len(names.parts) - 1
@@ -519,6 +519,10 @@ def merge(base_stream, adapter, out, *, mit=False, merge_only=False, tail=False)
             names.symbol(t)
     base = Base(names, standard)
     base.scan(base_stream, out, lean, mit, tail)
+    if boundary is not None:
+        require(mit, "boundary recording requires the pinned base")
+        json.dump(dict(names=names.target, decls=base.decls, counts=base.counts,
+                       base_hash=MIT_SHA256), boundary)
     names.allocate(out, base.counts["in"])
     extra = Adapter(base, decls, max_name, merge_only)
     extra.append(adapter, out, digest)
