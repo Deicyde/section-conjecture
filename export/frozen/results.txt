@@ -56,3 +56,8 @@ Negative control in the sparse comparison file
 Changed only the proof reference of the restored theorem from 1692884983
 to 1692884982, leaving its name and full type intact.
 uncaught exception: unexpected final applications
+
+Source comparison using the gln statements and original AnabLab imports
+Shared original OpenAIInputs, curve, genus, point and section declarations
+Matched the comparison output and both sides of the consumer against Statement.olean
+Readiness only. Neither global conclusion has been added.

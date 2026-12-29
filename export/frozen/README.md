@@ -52,7 +52,7 @@ The SHA-256 of the complete stream is `c2a1d11c3d16b711f2576a5c4a5392513a9d6501d
 
 ## Check the source with shared AnabLab definitions
 
-[The source check](native.py) shares AnabLab's original input, curve and fundamental group modules. It replays the comparison with only the other support declarations renamed. It checks module origins, reads the frozen statement separately, and verifies that the original proof module is absent. The first command tests only the comparison and the consumer. The second command additionally requires trusted compiled gln modules and checks [SharedSection.lean](SharedSection.lean) and its axiom report.
+[The source check](native.py) shares AnabLab's original input, curve and fundamental group modules. It replays the comparison with only the other support declarations renamed. It checks module origins, reads the frozen statement separately, and verifies that the original proof module is absent. The first command tests only the comparison and the consumer. The local run replayed 2,163 dependencies, confirmed the origins of the shared declarations, and matched both sides of the consumer to the original compiled statement. The second command additionally requires trusted compiled gln modules and checks [SharedSection.lean](SharedSection.lean) and its axiom report.
 
 ```bash
 python3 "$D/export/frozen/native.py" "$work/modules"
