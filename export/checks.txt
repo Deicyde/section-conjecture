@@ -44,4 +44,27 @@ Kernel checked CheckedBoundary.GlnComparison.sectionConjectureFor with 20 explic
 Kernel checked CheckedBoundary.GlnComparison.goodReduction with 1 explicit interface binders
 Conditional readback complete. The external proof bodies were not replayed.
 
+Independent second scan of the MIT export
+12186304173 257599ce1ff67123c6f83d8e811325f8a4a8e78fc0b979e37ea6f631adcb9594
+Base SHA-256 c3072ccce91fe4e6e9cd4019a5508ec39d721cca6058f24f0f20f2fb586dc5c7, node counts {'in': 20514150, 'il': 23558, 'ie': 1691763039}
+Covered 4437 external dependencies including literal primitives
+Confirmed 4693 base declaration ids in both scans
+Found 14983/14983 declarations {'types': 624, 'ctors': 665, 'recs': 626, 'def': 4490, 'thm': 8542, 'axiom': 3, 'quot': 4, 'opaque': 29}
+Matched all types, definition bodies and inductive reduction rules
+Matched all 11 required gln theorem signatures
+All structural checks passed. Replay is separate.
+cmp verified byte-identical boundary.json and tail.ndjson across scans
+9eef0f0e2207f261f31488c584cf97cb90cdc91fc513a7151c7d216b73a2dec6  reference.ndjson
+c0890d4ed71c9687ea9938118e5f116cc5a6905f50a15b63bb2c14da7b5605a0  audit/matches.txt
+
+Conditional export of the applications with their local dependencies
+Conditional export SHA-256 bc7c6a1b7d59c7c741b01248765cc030e99533a9b03674325f2be17190a78953
+Declaration counts {'types': 936, 'ctors': 1035, 'recs': 938, 'def': 11422, 'thm': 43168, 'axiom': 3, 'quot': 4, 'opaque': 36}
+Axioms ['Classical.choice', 'Quot.sound', 'propext']
+Applications ['CheckedBoundary.GlnComparison.globalFixedPlace', 'CheckedBoundary.GlnComparison.goodReduction', 'CheckedBoundary.GlnComparison.sectionConjectureFor']
+Lean 4.36.0 leanchecker --from-export applications.ndjson
+Lean default kernel accepts the solution
+Lean 4.36.0 leanchecker-paranoid --from-export applications.ndjson
+Lean default kernel accepts the solution
+
 The full linked export still needs a kernel check.

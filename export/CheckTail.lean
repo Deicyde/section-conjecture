@@ -113,7 +113,8 @@ private def readTheorem (decls : Decls) (n : Name) (expected : Expr) : IO Theore
     throw <| IO.userError s!"unexpected statement for {n}"
   return th
 
-private def checkApps (decls : Decls) (src checked : Kernel.Environment) : IO Unit := do
+private def checkApps (decls : Decls) (src checked : Kernel.Environment) :
+    IO (Kernel.Environment × List Name) := do
   let fixedTh ← readTheorem decls fixed (mkConst field)
   let g ← readTheorem decls globalGoal (← conclusion src `GlnComparison.portable_global field)
   let l ← readTheorem decls localGoal (← conclusion src `GlnComparison.portable_local good)
@@ -131,15 +132,19 @@ private def checkApps (decls : Decls) (src checked : Kernel.Environment) : IO Un
   let checks := [(← close globalCtx fixed fixedTh.type fixedTh.value, globalCtx.length),
                  (← close globalCtx globalGoal g.type inlined, globalCtx.length),
                  (← close localCtx localGoal l.type l.value, localCtx.length)]
+  let mut current := checked
   for (th, count) in checks do
     if (checked.find? th.name).isSome then
       throw <| IO.userError s!"duplicate conditional theorem {th.name}"
-    let env ← checked.replay (({} : Decls).insert th.name (.thmInfo th))
+    let env ← current.replay (({} : Decls).insert th.name (.thmInfo th))
     let some (.thmInfo result) := env.find? th.name
       | throw <| IO.userError s!"kernel did not add {th.name}"
     unless result.type == th.type && result.value == th.value do
       throw <| IO.userError s!"kernel readback mismatch at {th.name}"
-    IO.println s!"Kernel checked {th.name} with {count} explicit interface binders"
+    current := env
+    IO.eprintln s!"Kernel checked {th.name} with {count} explicit interface binders"
+
+  return (current, checks.map fun x => x.1.name)
 
 /-- The statement imports include some Mathlib constants which are new
 to the MIT export. Check those bodies too, in the kernel, under uniformly
@@ -211,12 +216,45 @@ def check (path : String) : IO Unit := do
   (← IO.getStdout).flush
   replayOverlap base.toKernelEnv overlap
   let checked ← base.toKernelEnv.replay fresh
-  checkApps decls src.toKernelEnv checked
+  let _ ← checkApps decls src.toKernelEnv checked
   IO.println "Conditional readback complete. The external proof bodies were not replayed."
+
+/-- Re-export the applications with explicit interface binders and their
+complete local proof dependencies. Run this after the full suffix comparison.
+The output is a self-contained, conditional theorem for a second checker. -/
+def exportApplications (path : String) : IO Unit := do
+  let f ← IO.FS.Handle.mk path .read
+  let suffix ← Export.parseStream (.ofHandle f)
+  let env ← importModules #[{module := `PackedCheck}] {}
+  let src := (env.setMainModule `BoundApplications).toKernelEnv
+  let (checked, names) ← checkApps suffix.constMap src src
+  -- Lean's exporter uses elaborator lookup, which only sees imported
+  -- constants and declarations reported through the usual elaborator API.
+  -- Re-add exactly these kernel-checked theorems with checks enabled.
+  let mut combined := env.setMainModule `BoundApplications
+  for n in names do
+    let some (.thmInfo th) := checked.find? n
+      | throw <| IO.userError s!"missing kernel theorem {n}"
+    let .ok next := combined.addDeclCore 400000000 1024 (.thmDecl th) none
+      | throw <| IO.userError s!"kernel did not recheck {n}"
+    let some (.thmInfo result) := next.find? n
+      | throw <| IO.userError s!"not visible for export: {n}"
+    unless result.type == th.type && result.value == th.value do
+      throw <| IO.userError s!"export readback changed at {n}"
+    combined := next
+  IO.eprintln "Exporting the conditional applications and their dependencies"
+  M.run combined do
+    initState combined
+    dumpMetadata
+    for n in names do
+      modify fun st => { st with noMDataExprs := {} }
+      dumpConstant n
 
 end Tail
 
 def main (args : List String) : IO Unit := do
-  let [path] := args | throw <| IO.userError "expected one sparse suffix file"
   initSearchPath (← findSysroot)
-  Tail.check path
+  match args with
+  | [path] => Tail.check path
+  | ["--export", path] => Tail.exportApplications path
+  | _ => throw <| IO.userError "expected [--export] sparse.ndjson"

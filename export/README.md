@@ -74,3 +74,23 @@ zstd -dc "$work/Results.ndjson.zst" |
 ### Interpretation
 
 For the global application the conditional kernel test abstracts nine intermediate propositions and eleven functions or proofs with those signatures. It inlines the fixed-place argument, verifies that substituting the original names recovers the exported proof term, and compares the conclusion to the imported comparison theorem with its first binder removed. The analogous local application abstracts one proof of the restricted good-reduction statement. These are separate checks of compatibility and of the new derivation. Full replay requires reading the solution and suffix together as described above. MIT's checks cover the original base only.
+
+### Replaying the comparison separately
+
+For a smaller kernel test, export the three derivations with their external results bound as parameters. This includes the transitive proof dependencies of the comparison itself. It excludes the gln proofs of the parameters. Run the suffix and statement checks above first. From the same AnabLab checkout, use the same directories.
+
+```bash
+set -euo pipefail
+(
+  export ELAN_TOOLCHAIN=leanprover/lean4:v4.34.1 LEAN_NUM_THREADS=1
+  export PATH="$(lean --print-prefix)/bin:$PATH"
+  export LEAN_PATH="$work/modules:$(lake env printenv LEAN_PATH)"
+  "$work/fragment/exporter/.lake/build/bin/checkTail" --export "$work/audit/sparse.ndjson" > "$work/applications.ndjson"
+)
+python3 "$D/export/inventory.py" < "$work/applications.ndjson"
+checker=$(ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0 elan which leanchecker)
+"$checker" --from-export "$work/applications.ndjson"
+"$(dirname "$checker")/leanchecker-paranoid" --from-export "$work/applications.ndjson"
+```
+
+The three names start with `CheckedBoundary.GlnComparison`. Both global declarations quantify over 20 variables. The local one has a single extra hypothesis. The inventory counts the axioms of this conditional export. A kernel accepting this file verifies the derivations for all such inputs. To check the input proofs as well, use the full linked export.

@@ -13,7 +13,11 @@ The target is `SectionConjecture.SectionConjectureFor K F` for an AnabLab curve 
 
 ### Proof export route
 
-[Export and linking instructions](export/README.md) use MIT’s archived proof terms as an alternative to building the full gln solution. [The fragment check](export/checks.txt) compared all 2,265 declarations with the compiled sources and replayed 2,236 in the original statement environment. The other 29 already belonged to that environment. The resulting theorems have the same types as the original implications. The small linker test is a separate check on propositions about natural numbers. The complete combined solution still needs kernel replay.
+[Export and linking instructions](export/README.md) use MIT’s archived proof terms as an alternative to building the full gln solution. [The fragment check](export/checks.txt) compared all 2,265 declarations with the compiled sources and replayed 2,236 in the original statement environment. The other 29 already belonged to that environment. The resulting theorems have the same types as the original implications. Lean checked the 29 overlapping declarations again under fresh names.
+
+Two passes over the [MIT solution](https://math.mit.edu/~drew/gln/) produced the same proof supplement byte for byte. A structural comparison matched all 14,983 reference declarations, including the eleven gln theorem signatures. The resulting declaration `GlnComparison.sectionConjectureFor` has the AnabLab conclusion without the initial `OpenAIInputs` premise. The statement check recovered the frozen fingerprint and matched the 46 project interfaces used in the conclusion.
+
+The default and paranoid Lean 4.36 kernels both accepted a separate export of the comparison and the three applications **with the external signatures bound as variables**. These checks do not include the gln proofs of the variables. The complete combined solution still needs kernel replay.
 
 ## How the comparison works
 
