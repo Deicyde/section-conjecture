@@ -23,3 +23,6 @@ Matched 46 transitive project interfaces against the frozen lock
 Both specializations recover the linked global type and proof (fixed-place argument inlined)
 The almost-everywhere step uses the same good-reduction proof as the local application
 No single stock kernel verdict for the composed export is claimed.
+Checked binding depth on 1119602 expressions
+All extension types, values and recursor rules closed
+Closed codomain 1692882322 and final application 20531456 18506675

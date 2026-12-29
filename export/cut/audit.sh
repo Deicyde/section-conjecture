@@ -12,6 +12,7 @@ mkdir "$x"
 c++ -std=c++17 -O3 -I"$root/../slice" "$root/cut.cpp" \
   $(pkg-config --cflags --libs openssl simdjson libzstd) -o "$x/audit"
 zstd -dc "$2" | python3 "$root/prepare.py" "$x" | tee "$x/prepare.log"
+python3 "$root/closure.py" "$x" | tee "$x/scope.log"
 zstd -dc "$2" | "$x/audit" "$1" "$x/needed.ndjson" "$x/extension.ndjson" \
   "$x/application.ndjson" 2>&1 | tee "$x/audit.log"
 cat "$x/extension.ndjson" "$x/application.ndjson" | zstd -T1 -3 -q -o "$x/direct.ndjson.zst"
