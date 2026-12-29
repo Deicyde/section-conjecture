@@ -6,6 +6,8 @@
 
 [Selected proof terms](slice/README.md) gives a smaller test using the original proof bodies for ten of the eleven gln inputs. Its global conclusions are implications. [The complete dependency trace](slice/closure.txt) for the closed global theorem includes all eleven and reaches only the three standard axioms. This records the dependency graph independently of checking the terms.
 
+[Streaming replay](replay/README.md) tests a second export on smaller machines. Selected theorem declarations become safe opaque constants with the original proof values. The full run is pending.
+
 ## Build and check the fragment
 
 Start in the AnabLab checkout with its dependency cache, using Lean 4.34.1. Let `D` point to the directory containing `DIRECT.md` on the comparison branch and `GLN` to a local gln source checkout containing `9924a353b78b2920c20fdf585ae0e302d6206451`. The [comparison of the two revisions](https://github.com/constantterm/gln/compare/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474...9924a353b78b2920c20fdf585ae0e302d6206451) shows only a README change. Both procedure and results are specific to this version.

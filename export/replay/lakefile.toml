@@ -1,0 +1,13 @@
+name = "gln_replay"
+defaultTargets = ["streamCheck"]
+
+[[lean_lib]]
+name = "Frontier"
+
+[[lean_exe]]
+name = "streamCheck"
+root = "StreamCheck"
+
+[[lean_exe]]
+name = "testFrontier"
+root = "TestFrontier"
