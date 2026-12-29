@@ -1,0 +1,58 @@
+Full dependency trace, root SectionConjecture.section_conjecture 20531607
+Retained axiom at 4397
+Retained axiom at 3037
+Retained axiom at 2648
+Pass 1: 2063060 of 2317209 groups, 1499371017 expressions, 1947 missing, 1519595746 rows
+Pass 2: 2063598 of 2317209 groups, 1499553813 expressions, 0 missing, 1519781338 rows
+Axioms: 3
+2648 propext
+3037 Quot.sound
+4397 Classical.choice
+
+Proof of GlnShared.restore, root 20531591 with the primitive names in restore-check.txt
+Retained axiom at 4397
+Retained axiom at 3037
+Retained axiom at 2648
+Pass 1: 22850 of 2317209 groups, 2257247 expressions, 39 missing, 2424436 rows
+Pass 2: 56887 of 2317209 groups, 10584367 expressions, 2 missing, 11024368 rows
+Pass 3: 56888 of 2317209 groups, 10584391 expressions, 0 missing, 11024399 rows
+Axioms: 3
+
+Lean 4.36.0 leanchecker --from-export /dev/stdin, exit 0
+Lean default kernel accepts the solution
+      213.31 real       165.76 user        21.41 sys
+           933773312  maximum resident set size
+Lean 4.36.0 leanchecker-paranoid --from-export /dev/stdin, exit 0
+Lean default kernel accepts the solution
+      287.73 real       217.00 user        30.14 sys
+          1055326208  maximum resident set size
+
+Embedding and readback audit
+MIT solution SHA-256 c3072ccce91fe4e6e9cd4019a5508ec39d721cca6058f24f0f20f2fb586dc5c7
+Direct version SHA-256 b2e04a35818dd13868211e0b40a9317b75e5130d6ccb1fcaff1ee7ec43de019b
+Verified 11021882 shared rows in the original order
+Verified 2517 appended rows, 150 fresh names and 40 declarations including the final application
+Recovered selection SHA-256 50a508ef93a4ffbb7b63db05cc97a72fd03b733e9b8b979421dc7803ccce9a6a
+Restoration SHA-256 5fdd8a1c1d72cef8bfa087c88c811a4d974486e7d8a806961f1bb7ff9fa84b58
+Frozen export SHA-256 c2a1d11c3d16b711f2576a5c4a5392513a9d6501dbdf986984efce9d855f6520
+
+Lean 4.34.1 readback, using the name records reconstructed from the MIT export
+Build completed successfully (8 jobs).
+Matched the compiled AnabLab theorem after removing its OpenAIInputs binder
+Matched both applications, the unused binder and the compiled frozen theorem
+Directly compared 79 project declarations including constructors
+
+Source comparison with the actual AnabLab input module
+Loaded AnabelianGeometry.PadicSection.Statement
+Replaying 2163 dependencies into AnabelianGeometry.PadicSection.Statement
+Recovered the original types and bodies of all 2163 dependencies
+Checked identical theorem type for GlnComparison.direct_of_fieldForm
+Checked identical theorem type for GlnComparison.direct_of_goodReductionForm
+'GlnComparison.portable_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.portable_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnShared.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Negative control in the sparse comparison file
+Changed only the proof reference of the restored theorem from 1692884983
+to 1692884982, leaving its name and full type intact.
+uncaught exception: unexpected final applications
