@@ -10,6 +10,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -70,7 +71,12 @@ def test_files(repo):
     return patching, code
 
 
-def main(mode, repo):
+def main(mode, repo, save_isolate=None):
+    if save_isolate is not None:
+        if mode != "isolate":
+            raise ValueError("--save-isolate is available only in isolate mode")
+        if save_isolate.exists():
+            raise FileExistsError(save_isolate)
     repo = repo.resolve()
     env = os.environ.copy()
     env["LEAN_NUM_THREADS"] = "1"
@@ -135,6 +141,11 @@ def main(mode, repo):
                 run("-o", f"{PATCHING}.olean", f"{PATCHING}.lean")
                 (work / "CheckNames.lean").write_text(collision)
                 run("CheckNames.lean", targets=["portable_global", "portable_local"])
+                if save_isolate is not None:
+                    shutil.copyfile(HERE / "PackedCheck.lean", work / "PackedCheck.lean")
+                    run("-o", "PackedCheck.olean", "PackedCheck.lean",
+                        targets=["portable_global", "portable_local"])
+                    shutil.copytree(work, save_isolate)
             if mode == "solution":
                 run(str(HERE / "GlnToSection.lean"),
                     targets=["globalFixedPlace", "sectionConjectureFor", "goodReduction"])
@@ -148,5 +159,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("interface", "isolate", "solution"))
     parser.add_argument("repo", type=Path, help="path to constantterm/gln")
+    parser.add_argument("--save-isolate", type=Path, metavar="NEW_DIR",
+                        help="keep statement and comparison modules for the export test")
     args = parser.parse_args()
-    main(args.mode, args.repo)
+    main(args.mode, args.repo, args.save_isolate)

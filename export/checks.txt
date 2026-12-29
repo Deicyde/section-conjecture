@@ -1,0 +1,14 @@
+'GlnComparison.portable_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.portable_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reachable declarations: 6698, external references: 4437
+Matched types and available bodies of 2265 declarations
+Parsed 2265 declarations, replaying 2236 in statement environment
+Checked identical theorem type for GlnComparison.portable_global
+Checked identical theorem type for GlnComparison.portable_local
+
+Separate small kernel test on natural numbers
+Lean default kernel accepts the solution
+The kernel rejected the altered proof as expected.
+
+Fragment SHA-256 before linking
+cd384a8cdb609a466ed52eb5f803cf646b2894baeb57112eab4c7a6be697e680  delta.ndjson
