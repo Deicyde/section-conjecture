@@ -1,4 +1,4 @@
-import GlnDirect
+import GlnTransport
 import AnabelianGeometry.SectionConjecture.Statement.Main
 
 /-!
@@ -29,7 +29,7 @@ theorem globalFixedPlace : FieldForm := by
 
 /-- Grothendieck's section conjecture for the number fields and curves of
 the AnabLab statement, using the external proof. -/
-theorem sectionConjectureFor (K F : Type) [Field K] [NumberField K] [Field F] [Algebra K F]
+theorem sectionConjectureFor (K : Type) [Field K] [NumberField K] (F : Type) [Field F] [Algebra K F]
     (hF : SectionConjecture.IsCurveFunctionField K F) (hg : 2 ≤ SectionConjecture.genus K F) :
     SectionConjecture.SectionConjectureFor K F :=
   direct_of_fieldForm globalFixedPlace K F hF hg

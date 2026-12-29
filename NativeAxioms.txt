@@ -1,0 +1,6 @@
+'GlnComparison.place_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_genus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_unramified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_of_fixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_of_fieldForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_of_goodReductionForm' depends on axioms: [propext, Classical.choice, Quot.sound]

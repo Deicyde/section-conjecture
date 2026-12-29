@@ -1,0 +1,27 @@
+AnabTransport with the two original gln statement modules
+'GlnComparison.place_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_genus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_unramified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_of_fixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_of_fieldForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.direct_of_goodReductionForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PackComparison
+Loaded AnabelianGeometry.PadicSection.Statement
+Replaying 2230 dependencies into AnabelianGeometry.PadicSection.Statement
+Recovered the original types and bodies of all 2230 dependencies
+Checked identical theorem type for GlnComparison.direct_of_fieldForm
+Checked identical theorem type for GlnComparison.direct_of_goodReductionForm
+
+Read back the isolated module
+'GlnComparison.portable_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.portable_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Read back with the two conflicting gln names
+Module.depth.{u_1, u_2} (R : Type u_1) (M : Type u_2) [CommRing R] [IsLocalRing R] [AddCommGroup M] [Module R M] : ℕ∞
+Valuation.ord.{u_1} {K : Type u_1} [Field K] (v : Valuation K (WithZero (Multiplicative ℤ))) (x : K) : ℤ
+'GlnComparison.portable_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlnComparison.portable_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+leanchecker -v GlnTransport (exit 0)
+replaying GlnTransport

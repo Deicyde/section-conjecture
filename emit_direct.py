@@ -1,7 +1,7 @@
 """Emit an isolated Lean check using pinned definitions or the linked solution.
 
 Use "interface GLN" to test the implication with the exact definitions.
-Use "solution" with compiled gln modules in LEAN_PATH for the combined proof.
+Use "solution" with the replayed GlnTransport module and the compiled gln solution.
 Run from the directory containing the AnabLab checkout or via lake env lean.
 """
 
@@ -17,6 +17,9 @@ def body(filename):
 
 
 def source(mode, repo=None):
+    if mode == "solution":
+        yield (HERE / "GlnToSection.lean").read_text().strip()
+        return
     parts = ("FixedValuationBridge.lean", "KahlerGenus.lean")
     imports = [
         line
@@ -24,8 +27,6 @@ def source(mode, repo=None):
         for line in (HERE / name).read_text().splitlines()
         if line.startswith("import ")
     ]
-    if mode == "solution":
-        imports.append("import AnabelianGeometry.SectionConjecture.Statement.Main")
     yield "\n".join(dict.fromkeys(imports))
     for name in parts:
         yield body(name).split("#print axioms", 1)[0].strip()
@@ -33,8 +34,6 @@ def source(mode, repo=None):
         for name in ("SectionConjecture/Statement/FunctionFields", "PadicSection/Statement"):
             yield definitions(repo, name, None).strip() + "\nend"
     yield body("GlnDirect.lean").strip()
-    if mode == "solution":
-        yield body("GlnToSection.lean").strip()
 
 
 if __name__ == "__main__":

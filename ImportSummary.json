@@ -1,0 +1,48 @@
+{
+  "revision": "9924a353b78b2920c20fdf585ae0e302d6206451",
+  "root": "AnabelianGeometry.SectionConjecture.Statement.Main",
+  "modules": 114523,
+  "direct_import_closures": {
+    "AnabelianGeometry.SectionConjecture.CompletionReduction.Main": 149,
+    "AnabelianGeometry.SectionConjecture.RiemannRoch.Main": 105,
+    "AnabelianGeometry.ReciprocityLaw.Layers.RiemannExistenceFunctionFields": 6806,
+    "AnabelianGeometry.ReciprocityLaw.Layers.MochizukiHomTheorem": 9030,
+    "AnabelianGeometry.PadicSection.Main": 13552,
+    "AnabelianGeometry.ReciprocityLaw.LocalToGlobalMain": 114015
+  },
+  "by_folder": {
+    "AnabelianGeometry": 35959,
+    "Results": 440,
+    "Motives": 1206,
+    "AlgebraicGeometry": 2182,
+    "ForMathlib": 767,
+    "GaussianModel": 25429,
+    "ZilberPink": 78,
+    "ArtinConjecture": 24666,
+    "Functoriality": 6318,
+    "AutomorphicForms": 7502,
+    "AbelianVarieties": 120,
+    "AbcConjecture": 4745,
+    "Reciprocity": 4951,
+    "PadicHodgeTheory": 160
+  },
+  "external_names_by_folder": {
+    "Mathlib": 1798,
+    "Lean": 2
+  },
+  "token_occurrences": {
+    "sorryAx": 0,
+    "sorry": 0,
+    "admit": 0,
+    "axiom": 0,
+    "native_decide": 0,
+    "unsafe": 0,
+    "implemented_by": 0,
+    "extern": 0,
+    "run_cmd": 0,
+    "run_tac": 0,
+    "elab_rules": 0,
+    "macro_rules": 155,
+    "initialize": 0
+  }
+}
