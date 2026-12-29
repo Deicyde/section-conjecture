@@ -9,6 +9,8 @@ GlnComparison.ofLocalToGlobal
 
 [The last five records](application.ndjson) encode this term and its name and type. No theorem becomes an opaque constant in this version. The mathematical conclusion is [AnabLab's number-field statement](https://github.com/AnabLab/section-conjecture/blob/55043b837/SectionConjecture/Statement.lean#L20-L22) with its initial `OpenAIInputs` argument removed. The proof uses neither of the two conjectural fields of that argument. The restricted local result in the same file still requires good reduction and p at least five.
 
+[GlnCut.lean](../../GlnCut.lean) gives the source counterpart of the final two steps. The [solution mode](../../verify_direct.py) also checks this version on a complete gln build. The recorded checks here use the exported terms. The preparation script renders the two final proofs and matches them against the listing after normalizing whitespace. The source counterpart has yet to be compiled with all 114,523 project modules.
+
 ## Evidence
 
 1. Let A be the [MIT solution export](https://math.mit.edu/~drew/gln/). MIT's [Lean 4.36.0 paranoid run](https://math.mit.edu/~drew/gln/record/check-gln/Results-lean-paranoid/log) reports successful replay of A. The theorem with name id 18506675 has no universe parameters. Its type is expression 1319600739, the constant with name id 16078379 (`LocalToGlobal`) at the empty universe list.

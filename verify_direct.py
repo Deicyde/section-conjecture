@@ -149,6 +149,10 @@ def main(mode, repo, save_isolate=None):
             if mode == "solution":
                 run(str(HERE / "GlnToSection.lean"),
                     targets=["globalFixedPlace", "sectionConjectureFor", "goodReduction"])
+                shutil.copyfile(HERE / "PackedCheck.lean", work / "PackedCheck.lean")
+                run("-o", "PackedCheck.olean", "PackedCheck.lean",
+                    targets=["portable_global", "portable_local"])
+                run(str(HERE / "GlnCut.lean"), targets=["ofLocalToGlobal", "sectionConjectureFor"])
     if mode == "solution":
         print("Checked the combined solution and its axiom reports.")
     else:

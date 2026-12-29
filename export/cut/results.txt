@@ -26,3 +26,5 @@ No single stock kernel verdict for the composed export is claimed.
 Checked binding depth on 1119602 expressions
 All extension types, values and recursor rules closed
 Closed codomain 1692882322 and final application 20531456 18506675
+Matched printed proof ofLocalToGlobal fun law => portable_global (fieldForm_of_ae (RiemannRochCurve.rr RiemannRochCurve.lib) (RiemannRochCurve.canon RiemannRochCurve.lib) section_riemannExistence section_hom (pAe_of_goodReductionForm (RiemannRochCurve.rr RiemannRochCurve.lib) MainClauses.AnabelianReciprocity.PadicSection.goodReductionForm) (lawAe_of_localToGlobal law completion_decomposition_inertia))
+Matched printed proof sectionConjectureFor ofLocalToGlobal localToGlobal

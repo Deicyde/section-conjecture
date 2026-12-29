@@ -14,6 +14,53 @@ FRESH = 20531457
 SPLIT = b'{"in":20514151,'
 
 
+def check_bodies(prefix, suffix, application):
+    """Render just the two exported proofs, for comparison with the Lean listing."""
+    prefix = dict(prefix)
+    prefix[LAW] = (16074349, 'localToGlobal')
+
+    def display(n):
+        parts = []
+        while n:
+            n, atom = prefix[n]
+            require(isinstance(atom, str), 'unexpected numeric name in proof')
+            parts.append(atom)
+        name = '.'.join(reversed(parts))
+        for namespace in ('SectionsAndComplements.FunctionField₂.', 'GlnComparison.',
+                          'MainClauses.AnabelianReciprocity.AnabelianReciprocityLaw.'):
+            if name.startswith(namespace):
+                return name[len(namespace):]
+        return name
+
+    terms = {}
+    for line in (suffix[suffix.index(b'{"ie":1692882602,'):] + application).splitlines():
+        row = json.loads(line)
+        if 'ie' not in row:
+            continue
+        n = row['ie']
+        if 'const' in row:
+            c = row['const']
+            require(not c['us'], 'unexpected universe instance')
+            terms[n] = display(c['name'])
+        elif 'bvar' in row:
+            require(row['bvar'] == 0, 'unexpected binder')
+            terms[n] = 'law'
+        elif 'app' in row:
+            a = row['app']
+            arg = terms[a['arg']]
+            terms[n] = terms[a['fn']] + ' ' + ('(' + arg + ')' if ' ' in arg else arg)
+        elif 'lam' in row:
+            terms[n] = 'fun law => ' + terms[row['lam']['body']]
+        else:
+            require('forallE' in row, 'unknown expression form')
+    file = Path(__file__).resolve().parents[2] / 'GlnCut.lean'
+    source = file.read_text()
+    for name, i in [('ofLocalToGlobal', 1692882643), ('sectionConjectureFor', 1692882646)]:
+        body = source.split('theorem ' + name + ' :', 1)[1].split(':=', 1)[1].split('\n\n', 1)[0]
+        require(' '.join(body.split()) == terms[i], f'listing mismatch for {name}')
+        print('Matched printed proof', name, terms[i])
+
+
 def prepare(src, dest):
     h = hashlib.sha256()
     prefix = {}
@@ -102,6 +149,7 @@ def prepare(src, dest):
         {'thm': dict(name=FRESH, levelParams=[], type=GOAL, value=ie+3, all=[FRESH])},
     ]
     data = b''.join(json.dumps(row, separators=(',',':')).encode()+b'\n' for row in term)
+    check_bodies(prefix, suffix, data)
     (dest / 'application.ndjson').write_bytes(data)
     print('Extension including application SHA-256', hashlib.sha256(suffix + data).hexdigest())
 
