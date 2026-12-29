@@ -1,0 +1,14 @@
+Both specializations recover the linked global type and proof (fixed-place argument inlined)
+The almost-everywhere step uses the same good-reduction proof as the local application
+Retained axiom at 4397
+Retained axiom at 3037
+Retained axiom at 2648
+Pass 1: 206920 of 2317178 groups, 90144885 expressions, 81 missing, 92020226 rows
+Pass 2: 206945 of 2317178 groups, 90146946 expressions, 0 missing, 92022373 rows
+Axioms: 3
+Raw slice SHA-256 fe31390f079180f6690a353a98b821dda706e71235f4ac15a4d4b51135a485e1
+Declaration counts {'types': 2071, 'ctors': 2229, 'recs': 2073, 'def': 34722, 'thm': 170076, 'axiom': 3, 'quot': 4, 'opaque': 69}
+Only axioms ['Classical.choice', 'Quot.sound', 'propext']
+Verified selected supplement rows in original order: 1139461
+Included all ten gln inputs used before local-to-global
+Checked names and indices of the three proposition definitions and four target theorems

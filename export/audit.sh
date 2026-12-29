@@ -53,7 +53,22 @@ root = "CheckExact"
 supportInterpreter = true
 EOF
   fi
-  lake build manifest checkTail checkTarget checkExact
+  cp "$here/slice/CheckSlice.lean" "$here/slice/ImportSlice.lean" .
+  if ! grep -q '^name = "checkSlice"$' lakefile.toml; then
+    cat >> lakefile.toml <<'EOF'
+
+[[lean_exe]]
+name = "checkSlice"
+root = "CheckSlice"
+supportInterpreter = true
+
+[[lean_exe]]
+name = "importSlice"
+root = "ImportSlice"
+supportInterpreter = true
+EOF
+  fi
+  lake build manifest checkTail checkTarget checkExact checkSlice
 ) </dev/null
 export LEAN_PATH="$isolate:$lib"
 "$bin/manifest" "$fragment/names.txt" </dev/null > "$dest/interface.ndjson"
