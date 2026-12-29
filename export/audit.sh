@@ -24,7 +24,7 @@ bin="$exporter/.lake/build/bin"
   unset LEAN_PATH
   test "$(git rev-parse HEAD)" = 076e8e57707e813375e8f9da8bf989799ace9680
   python3 "$here/manifest.py"
-  cp "$here/CheckTail.lean" "$here/CheckTarget.lean" .
+  cp "$here/CheckTail.lean" "$here/CheckTarget.lean" "$here/CheckExact.lean" .
   if ! grep -q '^name = "checkTail"$' lakefile.toml; then
     cat >> lakefile.toml <<'EOF'
 
@@ -44,7 +44,16 @@ root = "CheckTarget"
 supportInterpreter = true
 EOF
   fi
-  lake build manifest checkTail checkTarget
+  if ! grep -q '^name = "checkExact"$' lakefile.toml; then
+    cat >> lakefile.toml <<'EOF'
+
+[[lean_exe]]
+name = "checkExact"
+root = "CheckExact"
+supportInterpreter = true
+EOF
+  fi
+  lake build manifest checkTail checkTarget checkExact
 ) </dev/null
 export LEAN_PATH="$isolate:$lib"
 "$bin/manifest" "$fragment/names.txt" </dev/null > "$dest/interface.ndjson"
@@ -55,5 +64,6 @@ python3 "$here/link.py" "$dest/match" "$dest/reference.ndjson" "$fragment/delta.
 python3 "$here/prepare_tail.py" "$dest/link/boundary.json" "$fragment/delta.ndjson" \
     "$dest/link/tail.ndjson" "$dest/sparse.ndjson"
 "$bin/checkTarget" "$dest/sparse.ndjson" scripts/interfaces.lock
+"$bin/checkExact" "$dest/sparse.ndjson"
 "$bin/checkTail" "$dest/sparse.ndjson"
 zstd -q -T1 "$dest/link/tail.ndjson"

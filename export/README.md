@@ -55,13 +55,13 @@ The [original solution](https://math.mit.edu/~drew/gln/) is much larger than the
 
 1. Do the actual declarations used by the adapter agree with its imports? [manifest.py](manifest.py) derives a signature exporter from the pinned lean4export. It traverses types, definitions, inductive blocks and recursor rules. It omits theorem and opaque bodies. [compare.py](compare.py) adds the eleven expected types of the gln theorems used in the specialization. These expectations are comparison data only. Lean never loads them as proof declarations.
 2. Did the linker preserve the adapter and apply the intended theorems? [validate_tail.py](validate_tail.py) independently checks the pinned fragment and all reindexed records, the closed conclusions and the three application trees. It uses the name table and offsets measured by the scan. [prepare_tail.py](prepare_tail.py) runs that check and prepends the referenced name records to the original suffix for Lean's sparse reader.
-3. What did Lean verify? [CheckTarget.lean](CheckTarget.lean) checks the new conclusion against the [original interface fingerprints](https://github.com/AnabLab/section-conjecture/blob/458484985c9839bf041e96a861ca4a77d08579be/scripts/interfaces.lock). It restores the old first binder in syntax for this comparison only. [CheckTail.lean](CheckTail.lean) compares the transferred declarations with the independent source build and replays them over the statement imports. It checks the three actual applications by abstracting the external signatures as explicit variables. No theorem from gln's solution is postulated in this environment.
+3. What did Lean verify? [CheckTarget.lean](CheckTarget.lean) checks the new conclusion against the [original interface fingerprints](https://github.com/AnabLab/section-conjecture/blob/458484985c9839bf041e96a861ca4a77d08579be/scripts/interfaces.lock). It restores the old first binder in syntax for this comparison only. [CheckExact.lean](CheckExact.lean) also compares the expressions directly against the compiled AnabLab modules. It reads the theorem's type, removes the initial binder and checks project definitions and constructor types. The compiled source supplies no proofs to the replay. [CheckTail.lean](CheckTail.lean) compares the transferred declarations with the independent source build and replays them over the statement imports. It checks the three actual applications by abstracting the external signatures as explicit variables. No theorem from gln's solution is postulated in this environment.
 
 [match.cpp](match.cpp) uses separate tables for Lean names, universe levels and expressions. It stores matches with the reference graph and discards expressions outside it. Each match requires equal structural keys, including all child references. The comparison uses de Bruijn indices and ignores binder spelling, binder visibility and the let-expression nondependency flag. It retains the scope and order of binders. The declaration comparison includes definition bodies, constructor types and recursor rules. Theorems and opaque constants are compared by signature. Their bodies require verification in the original solution.
 
 ### Reproduce the smaller checks
 
-Use the directories from the fragment build above, Python 3.10 or later, a C++17 compiler, pkg-config and simdjson. The test build used simdjson 4.6.4. Start in the AnabLab checkout. Use the exact compressed file from the replay instructions, a new output directory and check all exit codes.
+Use the directories from the fragment build above, Python 3.10 or later, a C++17 compiler, pkg-config and simdjson. The test build used simdjson 4.6.4. Start in the AnabLab checkout with the compiled modules for `SectionConjecture.Statement`, `SectionConjecture.Curves.Pi1` and `SectionConjecture.Curves.Places`. Use the exact compressed file from the replay instructions, a new output directory and check all exit codes.
 
 ```bash
 set -euo pipefail
@@ -86,11 +86,14 @@ set -euo pipefail
   export PATH="$(lean --print-prefix)/bin:$PATH"
   export LEAN_PATH="$work/modules:$(lake env printenv LEAN_PATH)"
   "$work/fragment/exporter/.lake/build/bin/checkTail" --export "$work/audit/sparse.ndjson" > "$work/applications.ndjson"
+  "$work/fragment/exporter/.lake/build/bin/checkTail" --compare "$work/audit/sparse.ndjson" "$work/applications.ndjson"
 )
 python3 "$D/export/inventory.py" < "$work/applications.ndjson"
 checker=$(ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0 elan which leanchecker)
 "$checker" --from-export "$work/applications.ndjson"
 "$(dirname "$checker")/leanchecker-paranoid" --from-export "$work/applications.ndjson"
 ```
+
+The `--compare` step reads both files from disk. All 2,265 transferred declarations must agree. Substituting the original gln names for the extra binders must recover the three linked types and proof terms, with the fixed-place proof inlined at its use.
 
 The three names start with `CheckedBoundary.GlnComparison`. Both global declarations quantify over 20 variables. The local one has a single extra hypothesis. The inventory counts the axioms of this conditional export. A kernel accepting this file verifies the derivations for all such inputs. To check the input proofs as well, use the full linked export.

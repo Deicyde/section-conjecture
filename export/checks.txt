@@ -67,4 +67,12 @@ Lean default kernel accepts the solution
 Lean 4.36.0 leanchecker-paranoid --from-export applications.ndjson
 Lean default kernel accepts the solution
 
+Direct source and export comparisons with Lean 4.34.1
+Matched the compiled AnabLab theorem after removing its OpenAIInputs binder
+Directly compared 49 project declarations including constructors
+Recovered the linked type and proof of GlnComparison.sectionConjectureFor from the conditional export
+Recovered the linked type and proof of GlnComparison.globalFixedPlace from the conditional export
+Recovered the linked type and proof of GlnComparison.goodReduction from the conditional export
+Matched 2265 transferred declarations across both exports
+
 The full linked export still needs a kernel check.

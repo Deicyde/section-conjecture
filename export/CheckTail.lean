@@ -17,6 +17,7 @@ It does not replay the proofs of those interfaces from the MIT export.
 set_option autoImplicit false
 open Lean
 
+deriving instance BEq for Lean.InductiveVal
 namespace Tail
 
 private def field := `SectionsAndComplements.FunctionField₂.FieldForm
@@ -250,6 +251,49 @@ def exportApplications (path : String) : IO Unit := do
       modify fun st => { st with noMDataExprs := {} }
       dumpConstant n
 
+/-- Compare the two serialized files directly. Replacing interface binders
+by their source names must recover all three closed applications. The
+unqualified fragment must be present identically in both exports. -/
+def compareApplications (suffixPath appsPath : String) : IO Unit := do
+  let read : String → IO Decls := fun (path : String) => do
+    let f ← IO.FS.Handle.mk path .read
+    let ds ← Export.parseStream (.ofHandle f)
+    unless ds.constOrder.size == ds.constMap.size do
+      throw <| IO.userError s!"duplicate declaration in {path}"
+    pure ds.constMap
+  let ds ← read suffixPath
+  let apps ← read appsPath
+  let some (.thmInfo fixedTh) := ds[fixed]?
+    | throw <| IO.userError "missing intermediate theorem"
+  let mut count := 0
+  for (n, ci) in ds do
+    if [fixed, globalGoal, localGoal].contains n then
+      let some (.thmInfo proof) := apps[`CheckedBoundary ++ n]?
+        | throw <| IO.userError s!"missing conditional proof {n}"
+      let .thmInfo direct := ci | throw <| IO.userError s!"expected a theorem {n}"
+      unless proof.levelParams.isEmpty && direct.levelParams.isEmpty do
+        throw <| IO.userError s!"unexpected universe parameters at {n}"
+      let ctx := if n == localGoal then [(localResult, mkConst good)] else signatures
+      let v := direct.value.replace fun e =>
+        if n == globalGoal && e == mkConst fixed then some fixedTh.value else none
+      checkRoundTrip ctx direct.type v proof
+      IO.println s!"Recovered the linked type and proof of {n} from the conditional export"
+    else
+      let some c := apps[n]? | throw <| IO.userError s!"missing fragment declaration {n}"
+      let same : Bool := match ci, c with
+        | .defnInfo a, .defnInfo b => a == b
+        | .thmInfo a, .thmInfo b => a == b
+        | .opaqueInfo a, .opaqueInfo b => a == b
+        | .inductInfo a, .inductInfo b => a == b
+        | .ctorInfo a, .ctorInfo b => a == b
+        | .recInfo a, .recInfo b => a == b
+        | _, _ => false
+      unless same do throw <| IO.userError s!"fragment declaration mismatch at {n}"
+      count := count + 1
+  unless ds.size == count + 3 && count == 2265 do
+    throw <| IO.userError "unexpected fragment size"
+  IO.println s!"Matched {count} transferred declarations across both exports"
+
 end Tail
 
 def main (args : List String) : IO Unit := do
@@ -257,4 +301,5 @@ def main (args : List String) : IO Unit := do
   match args with
   | [path] => Tail.check path
   | ["--export", path] => Tail.exportApplications path
-  | _ => throw <| IO.userError "expected [--export] sparse.ndjson"
+  | ["--compare", path, apps] => Tail.compareApplications path apps
+  | _ => throw <| IO.userError "expected [--export] sparse.ndjson or --compare sparse.ndjson applications.ndjson"
